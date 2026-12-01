@@ -1,0 +1,21 @@
+<?xml version="1.0" ?>
+<!DOCTYPE PubmedArticleSet PUBLIC "-//NLM//DTD PubMedArticle, 1st January 2025//EN" "https://dtd.nlm.nih.gov/ncbi/pubmed/out/pubmed_250101.dtd">
+<PubmedArticleSet>
+<PubmedArticle><MedlineCitation Status="PubMed-not-MEDLINE" Owner="NLM"><PMID Version="1">90000001</PMID>
+<Article PubModel="Electronic"><Journal><JournalIssue CitedMedium="Internet"><PubDate><Year>2026</Year><Month>Dec</Month></PubDate></JournalIssue><Title>Fixture Journal of Epigenomics</Title></Journal>
+<ArticleTitle>Calling differentially methylated regions from whole-genome bisulfite sequencing with a beta-binomial model</ArticleTitle>
+<ELocationID EIdType="doi" ValidYN="Y">10.9999/FIXTURE.0001</ELocationID>
+<Abstract><AbstractText Label="BACKGROUND">DMR detection in WGBS data remains difficult at low coverage.</AbstractText><AbstractText Label="RESULTS">We compare five tools &amp; report a <i>Perl</i> implementation; caf&#xe9; analysis follows.</AbstractText></Abstract>
+<ArticleDate DateType="Electronic"><Year>2026</Year><Month>11</Month><Day>28</Day></ArticleDate></Article></MedlineCitation>
+<PubmedData><ArticleIdList><ArticleId IdType="pubmed">90000001</ArticleId><ArticleId IdType="doi">10.9999/fixture.0001</ArticleId></ArticleIdList></PubmedData></PubmedArticle>
+<PubmedArticle><MedlineCitation Status="MEDLINE" Owner="NLM"><PMID Version="1">90000002</PMID>
+<Article PubModel="Print"><Journal><JournalIssue CitedMedium="Print"><PubDate><Year>2026</Year><Month>Nov</Month></PubDate></JournalIssue><Title>Fixture Structural Biology</Title></Journal>
+<ArticleTitle>AlphaFold models of E3 ligase complexes reveal ubiquitin transfer geometry</ArticleTitle>
+<Abstract><AbstractText>We model deubiquitinase and E3 ligase assemblies and validate them with molecular dynamics.</AbstractText></Abstract></Article></MedlineCitation>
+<PubmedData><ArticleIdList><ArticleId IdType="pubmed">90000002</ArticleId></ArticleIdList></PubmedData></PubmedArticle>
+<PubmedArticle><MedlineCitation Status="MEDLINE" Owner="NLM"><PMID Version="1">90000003</PMID>
+<Article PubModel="Print"><Journal><JournalIssue><PubDate><Year>2026</Year></PubDate></JournalIssue><Title>Fixture Cardiology</Title></Journal>
+<ArticleTitle>Statin adherence after myocardial infarction</ArticleTitle>
+<Abstract><AbstractText>A registry study; CpG content was not measured.</AbstractText></Abstract></Article></MedlineCitation>
+<PubmedData><ArticleIdList><ArticleId IdType="pubmed">90000003</ArticleId></ArticleIdList></PubmedData></PubmedArticle>
+</PubmedArticleSet>

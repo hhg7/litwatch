@@ -1,0 +1,131 @@
+#!/usr/bin/env perl
+# LitWatch as an MCP server: JSON-RPC 2.0 over stdio, one message per line,
+# per the Model Context Protocol specification, "Transports: stdio"
+# (https://modelcontextprotocol.io/specification/2025-06-18/basic/transports).
+#
+# Written directly on JSON::PP rather than an MCP SDK: the stdio transport is
+# small enough that the whole protocol fits on this page, and it keeps the
+# server to core Perl plus Stats::LikeR and Matplotlib::Simple.
+use strict;
+use warnings;
+use FindBin qw($RealBin);
+use lib "$RealBin/../lib";
+use JSON::PP ();
+use MIME::Base64 qw(encode_base64);
+use LitWatch::App qw(search sample_for_review record_judgments evaluation_report show_interests);
+
+# stdout belongs to the protocol. Keep a private handle on it and point STDOUT
+# at STDERR, so a stray print in a library, or the python that
+# Matplotlib::Simple runs, cannot corrupt a JSON-RPC message.
+open my $OUT, '>&', \*STDOUT or die "dup stdout: $!";
+open STDOUT, '>&', \*STDERR or die "redirect stdout: $!";
+$OUT->autoflush(1);
+binmode $OUT, ':raw';
+
+my $JSON = JSON::PP->new->utf8->canonical;
+
+# Protocol revisions this server speaks; the client's is echoed if listed,
+# otherwise the newest is offered, as the spec's version negotiation asks.
+my @VERSIONS = ('2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05');
+
+my @TOOLS = (
+	{
+		name        => 'search_literature',
+		description => 'Fetch recent papers from PubMed, arXiv and bioRxiv/medRxiv, score them against '
+		             . "David Condon's research interests, and return the unjudged hits, best first, with the terms that matched.",
+		inputSchema => { type => 'object', properties => {
+			days    => { type => 'integer', minimum => 1, maximum => 60, description => 'look-back window in days (default from interests.json)' },
+			sources => { type => 'array', items => { type => 'string', enum => [qw(pubmed arxiv biorxiv)] }, description => 'limit to these sources' },
+			limit   => { type => 'integer', minimum => 1, maximum => 100, description => 'hits to return (default 15)' },
+			refresh => { type => 'boolean', description => 'false: rank stored papers without fetching (default true)' },
+			include_judged => { type => 'boolean', description => 'also show papers already judged (default false)' },
+		} },
+	},
+	{
+		name        => 'sample_for_review',
+		description => 'Return n random stored papers that scored BELOW threshold. The user should judge every one; '
+		             . 'these judgments are how missed papers (false negatives) and recall are estimated.',
+		inputSchema => { type => 'object', properties => {
+			n => { type => 'integer', minimum => 1, maximum => 50, description => 'how many (default 5)' },
+		} },
+	},
+	{
+		name        => 'record_judgments',
+		description => "Record the user's verdicts on papers by id (e.g. pmid:41234567, arxiv:2511.01234, doi:10.1101/...). "
+		             . 'Only record what the user actually said; never guess a verdict.',
+		inputSchema => { type => 'object', properties => {
+			relevant   => { type => 'array', items => { type => 'string' } },
+			irrelevant => { type => 'array', items => { type => 'string' } },
+		} },
+	},
+	{
+		name        => 'evaluation_report',
+		description => 'Confusion matrix of LitWatch calls vs the user\'s judgments, with precision, recall, F1, MCC, '
+		             . 'exact CIs, Fisher test and ROC AUC (Stats::LikeR), and a figure (Matplotlib::Simple).',
+		inputSchema => { type => 'object', properties => {
+			plot => { type => 'boolean', description => 'draw the figure (default true)' },
+		} },
+	},
+	{
+		name        => 'show_interests',
+		description => 'Show the topics, term weights, exclusions and threshold LitWatch scores against.',
+		inputSchema => { type => 'object', properties => {} },
+	},
+);
+
+my %DISPATCH = (
+	search_literature => \&search,
+	sample_for_review => \&sample_for_review,
+	record_judgments  => \&record_judgments,
+	evaluation_report => \&evaluation_report,
+	show_interests    => \&show_interests,
+);
+
+sub send_msg { print $OUT $JSON->encode($_[0]), "\n" }
+
+sub reply { send_msg({ jsonrpc => '2.0', id => $_[0], result => $_[1] }) }
+
+sub error {
+	my ($id, $code, $msg) = @_;
+	send_msg({ jsonrpc => '2.0', id => $id, error => { code => $code, message => $msg } });
+}
+
+sub call_tool {
+	my ($params) = @_;
+	my $fn = $DISPATCH{ $params->{name} // '' }
+		or return { content => [ { type => 'text', text => "unknown tool '$params->{name}'" } ], isError => JSON::PP::true };
+	my %args = %{ $params->{arguments} // {} };
+	$args{log} = sub { print STDERR "[litwatch] $_[0]\n" };
+	my $r = eval { $fn->(%args) };
+	return { content => [ { type => 'text', text => "LitWatch error: $@" } ], isError => JSON::PP::true } unless $r;
+	my @content = ({ type => 'text', text => $r->{text} });
+	if ($r->{image} && open my $fh, '<:raw', $r->{image}) {
+		local $/;
+		push @content, { type => 'image', mimeType => 'image/png', data => encode_base64(scalar <$fh>, '') };
+	}
+	return { content => \@content, isError => $r->{is_error} ? JSON::PP::true : JSON::PP::false };
+}
+
+binmode STDIN, ':raw';
+while (my $line = <STDIN>) {
+	next unless $line =~ /\S/;
+	my $msg = eval { $JSON->decode($line) };
+	if (!$msg || ref $msg ne 'HASH') { error(undef, -32700, 'parse error'); next }    # JSON-RPC 2.0 error codes
+	my ($id, $method, $params) = @$msg{qw(id method params)};
+	next unless defined $id;    # a notification (initialized, cancelled): nothing to answer
+	if    ($method eq 'initialize') {
+		my $want = $params->{protocolVersion} // '';
+		reply($id, {
+			protocolVersion => (grep { $_ eq $want } @VERSIONS) ? $want : $VERSIONS[0],
+			capabilities    => { tools => {} },
+			serverInfo      => { name => 'litwatch', version => '0.1.0' },
+			instructions    => 'LitWatch finds new papers matching the user\'s research interests. After showing hits, '
+			                 . 'ask which were useful and record the answers with record_judgments; occasionally offer '
+			                 . 'sample_for_review so recall can be measured.',
+		});
+	}
+	elsif ($method eq 'ping')       { reply($id, {}) }
+	elsif ($method eq 'tools/list') { reply($id, { tools => \@TOOLS }) }
+	elsif ($method eq 'tools/call') { reply($id, call_tool($params)) }
+	else                            { error($id, -32601, "method not found: $method") }
+}

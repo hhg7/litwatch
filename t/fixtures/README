@@ -1,0 +1,6 @@
+Hand-written fixtures in the response formats of NCBI E-utilities (esearch JSON,
+efetch PubmedArticleSet XML), the arXiv API (Atom) and api.biorxiv.org
+("details", JSON). They are NOT real records: the PMIDs (900000xx), arXiv ids
+(2612.000xx) and DOIs (10.1101/2026.12.0100xx) are invented so the tests run
+offline. @TODAY@ is replaced with today's UTC date when the fixture is read,
+so date-window filtering can be tested on any day.

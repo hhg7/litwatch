@@ -1,0 +1,68 @@
+{
+  "_comment": "Copy to ~/.litwatch/interests.json and edit. A term's weight counts double when it is in the title. Terms with no lowercase letter (DMR, WGBS) match case-sensitively; '*' ends a wildcard. threshold is the score at which a paper is called relevant; litwatch eval suggests a better one once there are judgments.",
+  "email": "dec986@gmail.com",
+  "threshold": 4,
+  "days": 7,
+  "sources": {
+    "pubmed":  { "enabled": true, "max_per_query": 100 },
+    "arxiv":   { "enabled": true, "max_results": 200,
+                 "categories": ["q-bio.GN", "q-bio.BM", "q-bio.QM", "physics.chem-ph", "physics.bio-ph", "stat.AP"] },
+    "biorxiv": { "enabled": true, "servers": ["biorxiv", "medrxiv"], "max_pages": 30,
+                 "categories": {
+                   "biorxiv": ["bioinformatics", "genomics", "biophysics", "biochemistry", "epigenetics"],
+                   "medrxiv": ["health policy", "pediatrics", "health systems and quality improvement", "health economics"]
+                 } }
+  },
+  "topics": [
+    {
+      "name": "DNA methylation and DMRs",
+      "weight": 1.0,
+      "pubmed_query": "(\"DNA methylation\"[tiab] OR bisulfite[tiab] OR methylome[tiab]) AND (differential*[tiab] OR DMR*[tiab] OR sequencing[tiab])",
+      "terms": {
+        "differentially methylated region*": 4, "DMR": 3, "DMRs": 3, "bisulfite sequencing": 3, "WGBS": 3,
+        "RRBS": 3, "EM-seq": 3, "enzymatic methyl*": 2, "DNA methylation": 2, "methylome": 2, "CpG": 1,
+        "epigenetic clock": 1, "nanopore methylation": 2
+      }
+    },
+    {
+      "name": "PTMs, ubiquitin and structural modeling",
+      "weight": 1.0,
+      "pubmed_query": "(ubiquitin*[tiab] OR \"post-translational modification\"[tiab]) AND (structur*[tiab] OR model*[tiab] OR AlphaFold[tiab])",
+      "terms": {
+        "post-translational modification*": 2, "ubiquitin*": 2, "deubiquitinase*": 2, "E3 ligase*": 2,
+        "SUMO*": 1, "AlphaFold*": 2, "structure prediction": 1.5, "molecular docking": 1.5, "PTM": 1
+      }
+    },
+    {
+      "name": "Computational chemistry of proteins",
+      "weight": 0.8,
+      "pubmed_query": "(\"molecular dynamics\"[tiab] OR \"free energy\"[tiab] OR QM/MM[tiab]) AND protein*[tiab]",
+      "terms": {
+        "molecular dynamics": 2, "free energy perturbation": 2, "QM/MM": 2, "force field*": 1.5,
+        "enhanced sampling": 1.5, "protein-ligand": 1
+      }
+    },
+    {
+      "name": "Statistical software for bioinformatics",
+      "weight": 0.7,
+      "terms": {
+        "R package": 1, "Perl": 2, "Bioconductor": 1, "multiple testing": 1, "false discovery rate": 1,
+        "benchmark*": 1, "reproducib*": 0.5
+      }
+    },
+    {
+      "name": "Medically complex children and home nursing",
+      "weight": 1.0,
+      "pubmed_query": "(\"private duty nursing\"[tiab] OR \"home health\"[tiab] OR \"home nursing\"[tiab]) AND (child*[tiab] OR pediatric*[tiab]) AND (Medicaid[tiab] OR complex*[tiab])",
+      "terms": {
+        "private duty nursing": 4, "home nursing": 3, "home health": 2, "medical complexity": 3,
+        "medically complex": 3, "Medicaid": 1.5, "nursing shortage": 2, "unfilled hours": 3,
+        "hospital readmission*": 1
+      }
+    }
+  ],
+  "exclude_terms": {
+    "riboswitch*": 2,
+    "ribozyme*": 2
+  }
+}

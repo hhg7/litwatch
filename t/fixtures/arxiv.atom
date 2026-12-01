@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom">
+  <title type="html">ArXiv Query: fixture</title>
+  <entry>
+    <id>http://arxiv.org/abs/2612.00001v2</id>
+    <published>@TODAY@T10:00:00Z</published>
+    <title>Free energy perturbation for
+      ubiquitin binding</title>
+    <summary>  We run QM/MM and enhanced sampling on a protein-ligand system.  </summary>
+    <arxiv:primary_category xmlns:arxiv="http://arxiv.org/schemas/atom" term="q-bio.BM" scheme="http://arxiv.org/schemas/atom"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2612.00002v1</id>
+    <published>2001-01-01T10:00:00Z</published>
+    <title>An old entry outside the window</title>
+    <summary>DNA methylation in 2001.</summary>
+  </entry>
+</feed>

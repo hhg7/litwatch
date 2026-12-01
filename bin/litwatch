@@ -1,0 +1,28 @@
+#!/usr/bin/env perl
+# Command-line front end, for cron and for working without an MCP client.
+#   litwatch search [--days N] [--limit N] [--source pubmed ...] [--no-refresh]
+#   litwatch sample [--n N]
+#   litwatch judge  --yes ID ... --no ID ...
+#   litwatch eval   [--plot FILE] [--no-plot]
+#   litwatch interests
+use strict;
+use warnings;
+use FindBin qw($RealBin);
+use lib "$RealBin/../lib";
+use Getopt::Long qw(GetOptionsFromArray);
+use LitWatch::App qw(search sample_for_review record_judgments evaluation_report show_interests);
+
+my $cmd = shift // 'help';
+my %o = (refresh => 1, plot => 1);
+GetOptionsFromArray(\@ARGV, \%o, 'days=i', 'limit=i', 'source=s@', 'refresh!', 'n=i',
+	'yes=s@{1,}', 'no=s@{1,}', 'plot!', 'output_file|o=s', 'include_judged!') or exit 2;
+
+my $r = $cmd eq 'search'    ? search(%o, sources => $o{source})
+      : $cmd eq 'sample'    ? sample_for_review(n => $o{n})
+      : $cmd eq 'judge'     ? record_judgments(relevant => $o{yes}, irrelevant => $o{no})
+      : $cmd eq 'eval'      ? evaluation_report(plot => $o{plot}, output_file => $o{output_file})
+      : $cmd eq 'interests' ? show_interests()
+      : do { print "usage: litwatch search|sample|judge|eval|interests (see the top of $0)\n"; exit 2 };
+binmode STDOUT, ':encoding(UTF-8)';
+print $r->{text}, "\n";
+exit($r->{is_error} ? 1 : 0);

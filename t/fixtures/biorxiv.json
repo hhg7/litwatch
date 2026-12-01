@@ -1,0 +1,6 @@
+{"messages":[{"status":"ok","interval":"fixture","cursor":"0","count":3,"count_new_papers":"3","total":"3"}],
+ "collection":[
+  {"doi":"10.1101/2026.12.010001","title":"Nanopore methylation calling benchmark","authors":"A, B","date":"@TODAY@","version":"1","type":"new results","category":"bioinformatics","abstract":"We benchmark DNA methylation callers against EM-seq.","server":"bioRxiv"},
+  {"doi":"10.1101/2026.12.010002","title":"Cortical circuits in mice","authors":"C","date":"@TODAY@","version":"2","type":"new results","category":"neuroscience","abstract":"DNA methylation is not discussed here.","server":"bioRxiv"},
+  {"doi":"10.9999/FIXTURE.0001","title":"Duplicate of a PubMed record by DOI","authors":"D","date":"@TODAY@","version":"1","type":"new results","category":"genomics","abstract":"Same DOI as pmid 90000001.","server":"bioRxiv"}
+ ]}
